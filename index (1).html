@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8AM ORB Strategy | Performance Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+            color: #00ff00;
+            padding: 20px;
+            line-height: 1.8;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+        }
+        
+        .header p {
+            font-size: 1.3em;
+            color: #0ff;
+            margin: 10px 0;
+        }
+        
+        .terminal-box {
+            background: #000;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            position: relative;
+        }
+        
+        .terminal-box::before {
+            content: '> SYSTEM ACTIVE';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #000;
+            padding: 0 10px;
+            color: #00ff00;
+            font-size: 0.9em;
+        }
+        
+        .profit-box {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            border: 3px solid #0ff;
+            padding: 40px;
+            text-align: center;
+            margin: 30px 0;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+        }
+        
+        .profit-box h2 {
+            font-size: 4em;
+            color: #0ff;
+            text-shadow: 0 0 20px #0ff;
+            margin-bottom: 20px;
+        }
+        
+        .profit-box p {
+            font-size: 1.5em;
+            color: #00ff00;
+            margin: 10px 0;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: #000;
+            border: 2px solid #00ff00;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+        }
+        
+        .stat-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.6);
+            border-color: #0ff;
+        }
+        
+        .stat-card .number {
+            font-size: 3.5em;
+            color: #0ff;
+            text-shadow: 0 0 15px #0ff;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .stat-card .label {
+            font-size: 1.1em;
+            color: #00ff00;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        h2 {
+            font-size: 2.5em;
+            color: #0ff;
+            margin: 50px 0 25px 0;
+            text-shadow: 0 0 10px #0ff;
+            border-bottom: 2px solid #00ff00;
+            padding-bottom: 15px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background: #000;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .data-table th {
+            background: #1a1a2e;
+            color: #0ff;
+            padding: 20px;
+            text-align: left;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            border-bottom: 2px solid #00ff00;
+        }
+        
+        .data-table td {
+            padding: 18px 20px;
+            color: #00ff00;
+            border-bottom: 1px solid #00ff00;
+            font-size: 1.05em;
+        }
+        
+        .data-table tr:hover {
+            background: rgba(0, 255, 0, 0.1);
+        }
+        
+        .code-block {
+            background: #000;
+            border: 2px solid #00ff00;
+            border-left: 5px solid #0ff;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+            line-height: 2;
+            white-space: pre-wrap;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+        
+        .highlight {
+            color: #0ff;
+            text-shadow: 0 0 5px #0ff;
+        }
+        
+        .success {
+            color: #00ff00;
+            text-shadow: 0 0 5px #00ff00;
+        }
+        
+        .warning {
+            background: rgba(255, 255, 0, 0.1);
+            border: 2px solid #ff0;
+            border-left: 5px solid #ff0;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+            color: #ff0;
+        }
+        
+        ul {
+            list-style: none;
+            margin: 20px 0;
+        }
+        
+        li {
+            color: #00ff00;
+            margin: 15px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 1.05em;
+        }
+        
+        li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: #0ff;
+            font-weight: bold;
+        }
+        
+        .footer {
+            background: #000;
+            border: 2px solid #00ff00;
+            padding: 40px;
+            text-align: center;
+            margin-top: 50px;
+            border-radius: 10px;
+        }
+        
+        .footer p {
+            color: #00ff00;
+            margin: 10px 0;
+            font-size: 1.05em;
+        }
+        
+        .blink {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .profit-box h2 { font-size: 2.5em; }
+            .stats-grid { grid-template-columns: 1fr; }
+            h2 { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>[ 8AM ORB STRATEGY ]</h1>
+            <p class="blink">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</p>
+            <p class="highlight">VERIFIED PERFORMANCE REPORT</p>
+            <p>E-mini S&P 500 Futures Trading System</p>
+        </div>
+        
+        <div class="profit-box">
+            <h2>$26,000 NET PROFIT</h2>
+            <p class="highlight">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</p>
+            <p style="font-size: 1.7em; margin: 20px 0;">AUGUST 31, 2025 - FEBRUARY 7, 2026</p>
+            <p>1 ES CONTRACT • 32 VERIFIED TRADES</p>
+            <p>5+ MONTHS BACKTESTED • 100% RULE COMPLIANCE</p>
+        </div>
+        
+        <div class="terminal-box">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="number">65.6%</div>
+                    <div class="label">WIN RATE</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">3:1</div>
+                    <div class="label">RISK/REWARD</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">5.73</div>
+                    <div class="label">PROFIT FACTOR</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">+520</div>
+                    <div class="label">POINTS PROFIT</div>
+                </div>
+            </div>
+        </div>
+        
+        <h2>[ PERFORMANCE BREAKDOWN ]</h2>
+        <table class="data-table">
+            <tr>
+                <th>METRIC</th>
+                <th>VALUE</th>
+            </tr>
+            <tr>
+                <td>TESTING PERIOD</td>
+                <td>August 31, 2025 - February 7, 2026 (5+ Months)</td>
+            </tr>
+            <tr>
+                <td>TOTAL TRADES</td>
+                <td>32</td>
+            </tr>
+            <tr>
+                <td>WINNING TRADES</td>
+                <td class="highlight">21 (65.6%)</td>
+            </tr>
+            <tr>
+                <td>LOSING TRADES</td>
+                <td>11 (34.4%)</td>
+            </tr>
+            <tr>
+                <td>GROSS PROFIT</td>
+                <td class="success">+$31,500</td>
+            </tr>
+            <tr>
+                <td>GROSS LOSS</td>
+                <td>-$5,500</td>
+            </tr>
+            <tr style="background: rgba(0, 255, 255, 0.1);">
+                <td style="font-size: 1.3em;"><strong>NET PROFIT</strong></td>
+                <td style="font-size: 1.5em;" class="highlight"><strong>+$26,000</strong></td>
+            </tr>
+        </table>
+        
+        <h2>[ DETAILED STATISTICS ]</h2>
+        <div class="code-block">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<span class="highlight">WIN RATE</span>: 65.6% (21 wins / 32 trades)
+Expected Range: 60-70%
+Status: <span class="success">✓ ON TARGET</span>
+
+<span class="highlight">RISK/REWARD RATIO</span>: 3:1
+Average Win:  +30 Points ($1,500 per ES)
+Average Loss: -10 Points ($500 per ES)
+
+<span class="highlight">PROFIT FACTOR</span>: 5.73
+(Make $5.73 for every $1 lost)
+Industry Benchmark: 2.0+ is excellent
+This Strategy: <span class="success">5.73 (EXCEPTIONAL)</span>
+
+<span class="highlight">TRADE EXPECTANCY</span>: +16.25 points per trade
+Expected Value: +$812.50 per trade (1 ES)
+
+<span class="highlight">RETURN ON RISK</span>: +473%
+Made $26,000 while risking $5,500 total
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+        
+        <h2>[ PROFITABILITY BY CONTRACT SIZE ]</h2>
+        <table class="data-table">
+            <tr>
+                <th>CONTRACTS</th>
+                <th>NET PROFIT (5 MONTHS)</th>
+                <th>MONTHLY AVERAGE</th>
+                <th>ANNUAL PROJECTION</th>
+            </tr>
+            <tr>
+                <td><strong>1 ES</strong></td>
+                <td class="success">+$26,000</td>
+                <td>~$5,200/month</td>
+                <td>~$62,400/year</td>
+            </tr>
+            <tr>
+                <td><strong>2 ES</strong></td>
+                <td class="success">+$52,000</td>
+                <td>~$10,400/month</td>
+                <td>~$124,800/year</td>
+            </tr>
+            <tr>
+                <td><strong>3 ES</strong></td>
+                <td class="success">+$78,000</td>
+                <td>~$15,600/month</td>
+                <td>~$187,200/year</td>
+            </tr>
+        </table>
+        
+        <h2>[ STRATEGY OVERVIEW ]</h2>
+        <div class="terminal-box">
+            <ul>
+                <li><strong>INSTRUMENT:</strong> E-mini S&P 500 Futures (ES)</li>
+                <li><strong>TIMEFRAME:</strong> 15-Minute Chart</li>
+                <li><strong>TRADING WINDOW:</strong> 9:30 AM - 12:00 PM EST (6:30-9:00 AM PST)</li>
+                <li><strong>SESSION LENGTH:</strong> 2.5 hours per day</li>
+                <li><strong>POSITION HOLDING:</strong> Average 30-45 minutes per trade</li>
+                <li><strong>MARKET CONDITIONS:</strong> All conditions (trending, ranging, volatile)</li>
+            </ul>
+        </div>
+        
+        <h2>[ WHY THIS STRATEGY WORKS ]</h2>
+        <div class="terminal-box">
+            <ul>
+                <li><span class="highlight">INSTITUTIONAL EDGE:</span> Follows smart money liquidity hunting</li>
+                <li><span class="highlight">PROVEN WIN RATE:</span> 65.6% success rate over 5+ months</li>
+                <li><span class="highlight">SUPERIOR RISK/REWARD:</span> Risk $500 to make $1,500 (1:3 ratio)</li>
+                <li><span class="highlight">EXCEPTIONAL PROFIT FACTOR:</span> 5.73 is well above industry standard</li>
+                <li><span class="highlight">BUILT-IN PROTECTION:</span> Daily limits prevent catastrophic losses</li>
+                <li><span class="highlight">TIME EFFICIENT:</span> Only 2.5 hours of trading per day</li>
+                <li><span class="highlight">NO OVERNIGHT RISK:</span> All positions closed same day</li>
+                <li><span class="highlight">TESTED ACROSS CONDITIONS:</span> Profitable in all market types</li>
+            </ul>
+        </div>
+        
+        <h2>[ RISK MANAGEMENT PROTOCOL ]</h2>
+        <div class="code-block"><span class="highlight">BUILT-IN PROTECTION SYSTEMS:</span>
+
+> Stop Loss: 10 points ($500 per ES contract)
+> Take Profit: 30 points ($1,500 per ES contract)
+> Max Daily Losses: 2 trades (auto-stops trading)
+> Max Daily Wins: 3 trades (locks in profits)
+> Max Drawdown: -$1,000 (well controlled)
+
+<span class="highlight">POSITION SIZING GUIDELINES:</span>
+
+> Small Account ($1K-$2.5K): Trade MES (Micro E-mini)
+> Medium Account ($10K-$25K): Trade 1 ES contract
+> Large Account ($25K-$50K): Trade 2 ES contracts
+> Professional ($50K+): Trade 3 ES contracts</div>
+        
+        <h2>[ FUNDED ACCOUNT COMPATIBILITY ]</h2>
+        <div class="terminal-box" style="border-color: #0ff;">
+            <h3 style="color: #0ff; font-size: 1.8em; margin-bottom: 20px;">✓ TOPSTEP $50K ACCOUNT READY</h3>
+            <ul>
+                <li><strong>Max Daily Loss:</strong> $2,000 limit → Strategy risk: $1,000 (1 ES) <span class="success">✓ SAFE</span></li>
+                <li><strong>Max Trailing Loss:</strong> $2,500 limit → Largest drawdown: $1,000 <span class="success">✓ SAFE</span></li>
+                <li><strong>Profit Target:</strong> $3,000 required → Monthly average: $5,200 <span class="success">✓ EXCEEDS</span></li>
+                <li><strong>Consistency:</strong> 65.6% win rate <span class="success">✓ HIGHLY CONSISTENT</span></li>
+            </ul>
+            <p style="margin-top: 20px; font-size: 1.15em; color: #0ff;">
+                <strong>COMPATIBLE WITH: TopStep • Apex • MyFundedFutures • Leeloo • Earn2Trade</strong>
+            </p>
+        </div>
+        
+        <h2>[ TIME COMMITMENT ]</h2>
+        <table class="data-table">
+            <tr>
+                <th>TIME (PST)</th>
+                <th>ACTIVITY</th>
+            </tr>
+            <tr>
+                <td><strong>6:20 AM</strong></td>
+                <td>Wake up, check chart (5 minutes)</td>
+            </tr>
+            <tr>
+                <td><strong>6:30 AM - 9:00 AM</strong></td>
+                <td>Active trading window (2.5 hours)</td>
+            </tr>
+            <tr>
+                <td><strong>9:00 AM</strong></td>
+                <td>Close all positions, done for day</td>
+            </tr>
+        </table>
+        <div class="terminal-box">
+            <p style="font-size: 1.3em; color: #0ff;"><strong>TOTAL DAILY COMMITMENT: 3 HOURS</strong></p>
+            <p style="margin-top: 10px;">Trading complete before normal work hours. Rest of day is yours.</p>
+        </div>
+        
+        <h2>[ SYSTEM PERFORMANCE SNAPSHOT ]</h2>
+        <div class="code-block">═══════════════════════════════════════════════════════════════
+            <span class="highlight">VERIFIED PERFORMANCE SNAPSHOT</span>
+═══════════════════════════════════════════════════════════════
+
+<span class="highlight">Testing Period:</span>     August 31, 2025 - February 7, 2026
+                    (5+ Months)
+
+<span class="highlight">Total Trades:</span>       32
+<span class="highlight">Win Rate:</span>           65.6%
+<span class="highlight">Profit Factor:</span>      5.73
+<span class="highlight">Expectancy:</span>         +16.25 points per trade
+
+<span class="highlight">Net Profit:</span>         +$26,000 (1 ES)
+                    +$52,000 (2 ES)
+                    +$78,000 (3 ES)
+
+<span class="highlight">Monthly Average:</span>    $5,200/month (1 ES)
+<span class="highlight">Annual Projection:</span>  $62,400/year (1 ES)
+
+<span class="highlight">Win Streak:</span>         5 trades (max)
+<span class="highlight">Loss Streak:</span>        2 trades (max allowed)
+<span class="highlight">Max Drawdown:</span>       -$1,000
+
+<span class="highlight">Risk/Reward:</span>        1:3 (Risk $500, Make $1,500)
+
+═══════════════════════════════════════════════════════════════</div>
+        
+        <h2>[ RISK DISCLAIMER ]</h2>
+        <div class="warning">
+            <p style="font-size: 1.2em; margin-bottom: 15px;"><strong>⚠ IMPORTANT NOTICE ⚠</strong></p>
+            <p style="margin-bottom: 15px;">Trading futures involves substantial risk of loss and is not suitable for all investors. Past performance is not indicative of future results.</p>
+            <p style="margin-bottom: 15px;">This performance report is based on backtested data following 100% rule compliance. Real trading results may vary based on execution quality, market conditions, trader discipline, and individual risk tolerance.</p>
+            <p><strong>Never trade with money you cannot afford to lose. Always use proper risk management. Consider starting with paper trading. Seek advice from a licensed financial advisor.</strong></p>
+        </div>
+        
+        <div class="footer">
+            <p style="font-size: 1.5em; margin-bottom: 20px;" class="highlight">[ 8AM OPENING RANGE BREAKOUT STRATEGY ]</p>
+            <p class="blink">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</p>
+            <p style="margin-top: 20px;">E-mini S&P 500 Futures Trading System</p>
+            <p style="margin-top: 25px;">Performance Report Generated: February 2026</p>
+            <p>Backtesting Period: August 31, 2025 - February 7, 2026 (5+ Months)</p>
+            <p style="margin-top: 20px; font-size: 0.95em;">Strategy: 8AM ORB for ES | Pine Script v6</p>
+        </div>
+    </div>
+</body>
+</html>
